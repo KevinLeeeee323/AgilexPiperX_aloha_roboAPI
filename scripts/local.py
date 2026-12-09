@@ -38,7 +38,7 @@ def managed(name):
 
 def launch(name, argv, port=None):
     if managed(name):
-        print(name + ': already running')
+        print(name + ': already running (配置未重新加载)')
         return
     if port and listening(port):
         if name == 'roscore':
@@ -115,6 +115,7 @@ def start():
     launch('robot_client', [str(ROOT / '.venv/bin/python'), 'adapters/piperx_client.py'], 8765)
     launch('console', ['bash', 'scripts/console.sh'], 8080)
     print('控制台: http://127.0.0.1:8080/dual/run')
+    print('修改密钥、模型或 piperx.json 后，请运行 ./roboapi.sh restart 使配置生效。')
     print('这里只启动服务，不自动使能机械臂。实际推理前仍需按原工位要求拔掉主臂航空插头。')
 
 

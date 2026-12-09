@@ -30,6 +30,8 @@ cd /home/agilex/roboapi
 
 启动会复用已有 ROS Master 和三路相机节点；缺少这些节点时，使用已有的 `cobot_magic/camera_ws` 驱动启动。CAN 已就绪时不调用 sudo，也不重置接口。`scripts/configure_can.sh` 仍可单独执行，`bash scripts/configure_can.sh --check` 只检查、不修改接口；ROS、相机和 Web 服务均以普通用户运行。新建进程的 PID 记录在 `run/`，日志保存在 `logs/`。停止脚本只结束本目录创建的进程，不结束已有 ROS/相机进程，不关闭 CAN；如果 Robot Client 正在拥有电机控制，先在控制台停止机器人再退出服务。
 
+**`start` 不会重载已运行进程的配置。** 输出 `already running` 表示沿用原进程。Robot Client 在进程启动时读取 `config/piperx.json`；控制台也在启动时加载模型设置与密钥配置状态。修改配置后，应在机器人停止并解除控制的状态下运行 `./roboapi.sh restart`，再刷新页面。用 `curl --noproxy '*' --fail --silent --show-error http://127.0.0.1:8765/v1/info` 可以检查运行中的 `motion_enabled`，而不只检查磁盘文件。
+
 一键启动只启动服务，不自动使能电机。**实际启动机械臂/推理前，仍需遵守原工位要求：拔掉主臂的航空插头。** Home、法兰核对和标定要求见后文。
 
 没有设置开机自启、systemd 服务或永久网络配置。CAN 名称和波特率只对本次开机有效。其余设置保存在本目录，可以修改；一般在停止机器人后执行 `./roboapi.sh restart` 生效。CAN 设置脚本只处理两个臂，不修改底盘 CAN。硬件连接与标定身份改变后，修改 `calibration_id` 并重新标定。
@@ -117,6 +119,8 @@ curl --noproxy '*' --fail --silent --show-error http://127.0.0.1:8080/api/policy
 | 云端返回 429 | 在开发者控制台检查限流、并发和额度 |
 | 云端返回 404 或 503 | 核对模型 ID，检查模型渠道或服务是否可用 |
 | 提示 `Motion is disabled` | 密钥设置不改变运动开关；按下文完成 Home、法兰确认与标定准备 |
+| 文件中 `motion_enabled: true`，但仍提示 `Motion is disabled` | 旧 Robot Client 还在使用启动时的配置；确认机器人已停止后执行 `./roboapi.sh restart`，再检查 `/v1/info` |
+| 重启后提示法兰未确认或要求示教位置 | `flange_frame_verified`、`home_joints_deg`、`folded_joints_deg` 仍未完成；按下文现场确认并记录，不能只改运动开关 |
 
 以上 Key/模型步骤不要求先运行旧 OpenPI 推理脚本。若需要从其他电脑打开本地控制台，可建立 SSH 转发：`ssh -N -L 8080:127.0.0.1:8080 agilex@<机器人电脑IP>`，保持连接后在访问电脑打开 <http://127.0.0.1:8080/dual/run>。
 
