@@ -1,0 +1,12 @@
+.venv/
+.python/
+.cache/
+__pycache__/
+config/dual-model.key
+data/
+logs/
+run/
+.agents/
+.codex/
+.aws/
+docs/official/
